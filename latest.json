@@ -1,0 +1,28 @@
+{
+ "format": 1,
+ "code": 2026121601,
+ "date": "2026-12-16",
+ "files": {
+  "lebanon.json": {
+   "file": "lebanon.json.gz",
+   "size": 7929881,
+   "raw": 25204127,
+   "sha256": "6d94822250939bc54fa6dee96118086acc061a2f56c25955ea665e5f6c28eacb"
+  },
+  "places.json": {
+   "file": "places.json.gz",
+   "size": 1284067,
+   "raw": 3128215,
+   "sha256": "97095b132bdd7eb30f65687818ecfae5b9de2579635a6383eaf540cb0b459125"
+  }
+ },
+ "counts": {
+  "roads": 255597,
+  "places": 47620,
+  "lanes": 13911,
+  "roundabouts": 322,
+  "limits": 5395,
+  "tunnels": 166,
+  "km": 36585
+ }
+}
