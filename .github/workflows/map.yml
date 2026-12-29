@@ -1,0 +1,40 @@
+name: Build the map
+on:
+  schedule: [{ cron: '23 3 * * 2' }]   # every Tuesday; does nothing when there is no newer map data
+  workflow_dispatch: {}
+permissions: { contents: write }
+concurrency: map
+jobs:
+  map:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: pip install pyarrow==27.0.0 shapely==2.2.0 urllib3==2.8.1 numpy==2.5.3
+      - id: look
+        run: |
+          python fetch.py --find
+          python - <<'P' >> "$GITHUB_OUTPUT"
+          import json, os
+          d = json.load(open('data/sources.json'))['overture'].split('.')[0].replace('-', '')
+          code = int(d) * 100 + int(open('fixed/revision').read())
+          old = json.load(open('latest.json'))['code'] if os.path.exists('latest.json') else 0
+          print(f'code={code}\ngo={"yes" if code > old else "no"}')
+          P
+      - if: steps.look.outputs.go == 'yes'
+        run: python fetch.py && python lanes.py
+      - if: steps.look.outputs.go == 'yes'
+        run: |
+          python build.py & b=$!
+          python places.py & p=$!
+          wait $b; wait $p
+          python finish.py
+      - if: steps.look.outputs.go == 'yes'
+        env: { GH_TOKEN: '${{ github.token }}', CODE: '${{ steps.look.outputs.code }}' }
+        run: |
+          gh release create "map-$CODE" out/lebanon.json.gz out/places.json.gz out/map.json --latest --title "Map $CODE" --notes "Map of Lebanon for LB Maps. © OpenStreetMap contributors, Overture Maps Foundation. Road data under ODbL 1.0."
+          cp out/map.json latest.json
+          git config user.name github-actions && git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add latest.json && git commit -m "Map $CODE" && git push
